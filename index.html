@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PONT BLANC | Digital Gallery Prototype</title>
+  <style>
+    :root{
+      --bg:#f5f2eb; --paper:#fffdf8; --ink:#111; --muted:#6d6860; --line:#d9d2c4; --gold:#b89554; --dark:#11110f; --soft:#ece7dc;
+      --serif: Georgia, 'Times New Roman', serif; --sans: Inter, Arial, Helvetica, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);}
+    a{color:inherit;text-decoration:none} button,input{font:inherit}
+    .nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 4.5vw;background:rgba(245,242,235,.86);backdrop-filter:blur(18px);border-bottom:1px solid rgba(217,210,196,.7)}
+    .brand{font-family:var(--serif);font-size:28px;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+    .navlinks{display:flex;gap:30px;align-items:center;font-size:12px;letter-spacing:.12em;font-weight:700}
+    .navlinks a{position:relative}.navlinks a:after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:1px;background:var(--ink);transition:.35s}.navlinks a:hover:after{right:0}
+    .tools{display:flex;gap:14px;align-items:center}
+    .lang{position:relative}.langBtn,.searchBtn,.musicBtn{border:0;background:transparent;cursor:pointer;font-size:12px;letter-spacing:.12em;padding:8px 6px}.langBtn{display:flex;gap:6px;align-items:center}.chev{font-size:10px;transition:.25s}.lang.open .chev{transform:rotate(180deg)}
+    .langMenu{position:absolute;right:0;top:34px;min-width:118px;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.12);display:none;padding:8px}.lang.open .langMenu{display:block;animation:fadeUp .22s ease both}.langMenu button{display:block;width:100%;background:transparent;border:0;text-align:left;padding:10px 12px;cursor:pointer;font-size:12px}.langMenu button:hover,.langMenu button.active{background:var(--soft)}
+    .searchBtn{font-size:18px;line-height:1}.musicBtn{position:fixed;right:22px;bottom:22px;z-index:60;border:1px solid var(--line);background:rgba(255,253,248,.9);border-radius:999px;padding:11px 16px;box-shadow:0 12px 38px rgba(0,0,0,.12)}
+    .hero{height:78vh;min-height:560px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.12)),url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=2200&q=80') center/cover;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent,rgba(0,0,0,.38));}.heroContent{position:relative;z-index:2;animation:fadeUp 1s ease both}.kicker{letter-spacing:.28em;text-transform:uppercase;color:#d2b36e;font-size:13px}.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(62px,8vw,132px);letter-spacing:.08em;margin:22px 0 16px}.hero p{font-size:16px;letter-spacing:.11em;color:rgba(255,255,255,.86)}.under{display:inline-block;margin-top:30px;border-bottom:1px solid currentColor;padding-bottom:7px;font-size:12px;letter-spacing:.14em}
+    .section{padding:90px 4.5vw}.sectionHeader{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px}.sectionHeader h2,.pageTitle{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,78px);margin:0}.sectionHeader p{max-width:460px;color:var(--muted);line-height:1.8}.portalGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.portal{height:330px;position:relative;overflow:hidden;cursor:pointer;background:#ddd}.portal img{width:100%;height:100%;object-fit:cover;filter:brightness(.72);transition:transform .8s ease, filter .8s}.portal:hover img{transform:scale(1.06);filter:brightness(.5)}.portalText{position:absolute;left:24px;right:24px;bottom:24px;color:#fff}.portalText h3{font-family:var(--serif);font-size:34px;font-weight:400;margin:0}.portalText p{margin:8px 0 0;font-size:13px}.arrow{margin-top:16px;display:block}.featured{display:grid;grid-template-columns:.8fr repeat(4,1fr);gap:26px;align-items:start}.sideAction{padding-top:10px}.sideAction a{font-size:12px;font-weight:700;letter-spacing:.13em;border-bottom:1px solid var(--ink);padding-bottom:8px}.workCard{cursor:pointer;group:card}.workImg{height:190px;background:#d7d1c4;overflow:hidden}.workImg img{width:100%;height:100%;object-fit:cover;transition:transform .65s}.workCard:hover img{transform:scale(1.05)}.workCard h4{margin:12px 0 4px;font-size:14px}.workCard p{margin:0;color:var(--muted);font-size:12px}.footer{background:#151513;color:#eee;padding:58px 7vw;display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:48px}.footer h3{font-family:var(--serif);font-weight:400;font-size:28px;margin:0 0 18px}.footer p,.footer a{color:#bdb8ad;font-size:13px;line-height:2}.newsletter{display:flex;gap:8px;margin-top:18px}.newsletter input{border:0;padding:12px;width:100%;background:#f7f3ea}.newsletter button{border:0;background:var(--gold);color:#fff;padding:0 16px;font-size:11px;letter-spacing:.1em}
+    .page{display:none;animation:fadeUp .55s ease both}.page.active{display:block}.topPage{padding:90px 8vw 40px}.sub{color:var(--muted);max-width:700px;line-height:1.9}.az{display:flex;flex-wrap:wrap;gap:13px;margin-top:36px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.az button{border:0;background:transparent;cursor:pointer;color:#615c54;font-size:13px;letter-spacing:.08em;padding:4px 7px}.az button:hover,.az button.active{background:var(--ink);color:#fff}.artistList{padding:24px 8vw 110px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:46px 28px}.artistRow{display:block;border-bottom:0;padding:0;cursor:pointer;transition:transform .35s ease}.artistRow:hover{transform:translateY(-8px);background:transparent}.avatar{width:100%;aspect-ratio:3/4;background:#d0c7b8;object-fit:cover;display:block}.artistRow h3{font-family:var(--serif);font-size:clamp(28px,2.5vw,42px);font-weight:400;margin:18px 0 0;line-height:1}.artistRow p{display:none}.artistRow .tag{display:none}@media(max-width:1100px){.artistList{grid-template-columns:repeat(3,1fr)}}@media(max-width:760px){.artistList{grid-template-columns:repeat(2,1fr);gap:34px 18px}.artistRow h3{font-size:28px}}.artistHero{display:grid;grid-template-columns:.92fr 1.08fr;min-height:72vh;background:#ede7da}.artistPortrait{height:72vh;min-height:520px;overflow:hidden}.artistPortrait img{width:100%;height:100%;object-fit:cover}.artistBio{padding:9vw 8vw 6vw;display:flex;flex-direction:column;justify-content:center}.artistBio h1{font-family:var(--serif);font-size:clamp(54px,7vw,108px);font-weight:400;margin:0}.artistBio .meta{letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-size:12px;margin:18px 0}.artistBio p{line-height:1.9;color:#4e4a43;max-width:650px}.artistWorks{padding:85px 8vw;background:var(--paper)}.worksGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:42px 28px}.worksGrid .workImg{height:290px}.artDetail{background:#111;color:#fff;min-height:100vh}.artHero{height:72vh;background:#333 center/cover;display:flex;align-items:end;padding:0 8vw 70px}.artHero h1{font-family:var(--serif);font-size:clamp(50px,7vw,116px);font-weight:400;margin:0;text-shadow:0 8px 30px rgba(0,0,0,.45)}.artInfo{padding:70px 8vw 110px;display:grid;grid-template-columns:1fr 1fr;gap:70px}.artInfo p{line-height:1.9;color:#cfc9bd}.facts{display:grid;grid-template-columns:1fr 1fr;gap:26px}.fact{border-top:1px solid #343434;padding-top:14px}.fact span{display:block;color:#8e887d;font-size:12px;letter-spacing:.11em;text-transform:uppercase;margin-bottom:8px}.cards{padding:20px 8vw 110px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.storyCard{background:var(--paper);cursor:pointer;border:1px solid rgba(217,210,196,.7);transition:.35s}.storyCard:hover{transform:translateY(-8px);box-shadow:0 24px 70px rgba(0,0,0,.12)}.storyCard img{width:100%;height:250px;object-fit:cover;display:block}.storyText{padding:24px}.storyText h3{font-family:var(--serif);font-size:28px;font-weight:400;margin:0 0 12px}.storyText p{color:var(--muted);line-height:1.7}.detailArticle{padding:90px 18vw;background:var(--paper)}.detailArticle img{width:100%;height:460px;object-fit:cover;margin:20px 0 50px}.detailArticle h1{font-family:var(--serif);font-size:clamp(48px,6vw,88px);font-weight:400}.detailArticle p{font-size:17px;line-height:2;color:#48443d}.aboutWrap{min-height:80vh;background:linear-gradient(90deg,#efeadf,#f9f7f0);padding:9vw 14vw}.aboutWrap h1{font-family:var(--serif);font-size:clamp(58px,8vw,126px);font-weight:400;margin:0 0 36px}.aboutWrap p{font-size:20px;line-height:2;max-width:900px;color:#4d4840}.aboutGrid{margin-top:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.aboutBox{border-top:1px solid var(--line);padding-top:24px;color:#5d574d;line-height:1.8}
+    .searchOverlay{position:fixed;inset:0;background:rgba(17,17,15,.72);z-index:100;display:none;align-items:flex-start;justify-content:center;padding-top:7vh}.searchOverlay.open{display:flex}.searchPanel{width:min(920px,92vw);background:var(--paper);padding:34px;box-shadow:0 40px 120px rgba(0,0,0,.3);animation:fadeUp .25s ease both}.searchTop{display:flex;gap:12px;align-items:center}.searchInput{flex:1;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:14px 0;font-size:26px;font-family:var(--serif);outline:none}.closeSearch{border:0;background:transparent;font-size:24px;cursor:pointer}.resultCount{margin:24px 0 10px;color:var(--muted);font-size:13px}.resultItem{display:grid;grid-template-columns:88px 1fr 95px;gap:18px;align-items:center;border-top:1px solid var(--line);padding:18px 0;cursor:pointer}.resultItem:hover{background:#f0ebe2}.resultItem img{width:88px;height:64px;object-fit:cover;background:#ddd}.resultItem h4{margin:0 0 6px}.resultItem p{margin:0;color:var(--muted);font-size:13px}.tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold)}.empty{padding:30px 0;color:var(--muted)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:900px){.nav{align-items:flex-start}.navlinks{display:none}.portalGrid,.featured,.cards,.worksGrid,.footer,.aboutGrid{grid-template-columns:1fr}.artistHero,.artInfo{grid-template-columns:1fr}.artistPortrait{height:55vh}.artistRow{grid-template-columns:70px 1fr}.artistRow .tag{display:none}.featured{gap:20px}.hero{min-height:480px}.portal{height:240px}}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand" data-route="home">PONT BLANC</div>
+    <div class="navlinks">
+      <a href="#home" data-route="home" data-i18n="nav_home">HOME</a>
+      <a href="#artists" data-route="artists" data-i18n="nav_artists">ARTISTS</a>
+      <a href="#news" data-route="news" data-i18n="nav_news">NEWS</a>
+      <a href="#exhibitions" data-route="exhibitions" data-i18n="nav_exhibitions">EXHIBITIONS</a>
+      <a href="#about" data-route="about" data-i18n="nav_about">ABOUT</a>
+    </div>
+    <div class="tools">
+      <div class="lang" id="langBox">
+        <button class="langBtn" id="langBtn"><span id="langLabel">中文</span><span class="chev">⌄</span></button>
+        <div class="langMenu">
+          <button data-lang="zh" class="active">中文</button>
+          <button data-lang="en">English</button>
+        </div>
+      </div>
+      <button class="searchBtn" id="searchBtn" aria-label="Search">⌕</button>
+    </div>
+  </nav>
+  <button class="musicBtn" id="musicBtn">PLAY MUSIC</button>
+
+  <main id="app">
+    <section id="home" class="page active"></section>
+    <section id="artists" class="page"></section>
+    <section id="artistDetail" class="page"></section>
+    <section id="artworkDetail" class="page"></section>
+    <section id="news" class="page"></section>
+    <section id="newsDetail" class="page"></section>
+    <section id="exhibitions" class="page"></section>
+    <section id="exhibitionDetail" class="page"></section>
+    <section id="about" class="page"></section>
+  </main>
+
+  <div class="searchOverlay" id="searchOverlay">
+    <div class="searchPanel">
+      <div class="searchTop">
+        <input class="searchInput" id="searchInput" placeholder="Search artists, artworks, news, exhibitions..." />
+        <button class="closeSearch" id="closeSearch">×</button>
+      </div>
+      <div class="resultCount" id="resultCount">Type to search the gallery archive.</div>
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
+<script>
+const img={
+  hero:'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=2200&q=80',
+  artist1:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80',
+  artist2:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80',
+  artist3:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
+  artist4:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80',
+  w1:'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=1200&q=80',
+  w2:'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1200&q=80',
+  w3:'https://images.unsplash.com/photo-1515405295579-ba7b45403062?auto=format&fit=crop&w=1200&q=80',
+  w4:'https://images.unsplash.com/photo-1520420097861-e4959843b682?auto=format&fit=crop&w=1200&q=80',
+  w5:'https://images.unsplash.com/photo-1549388604-817d15aa0110?auto=format&fit=crop&w=1200&q=80',
+  w6:'https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=80',
+  news:'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1200&q=80',
+  ex:'https://images.unsplash.com/photo-1561214115-f2f134cc4912?auto=format&fit=crop&w=1200&q=80',
+  about:'https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=80'
+};
+const t={
+ zh:{nav_home:'HOME',nav_artists:'ARTISTS',nav_news:'NEWS',nav_exhibitions:'EXHIBITIONS',nav_about:'ABOUT',hero_kicker:'DIGITAL GALLERY',hero_sub:'艺术与情绪之间的安静之桥',discover:'DISCOVER MORE',artists:'艺术家',news:'艺术新闻',exhibitions:'展览',about:'关于我们',artist_desc:'按首字母浏览艺术家档案，进入艺术家页后可查看艺术家简介与全部作品。',search_ph:'搜索艺术家、艺术品、新闻、展览…',search_hint:'输入关键词即可调出相关词条。'},
+ en:{nav_home:'HOME',nav_artists:'ARTISTS',nav_news:'NEWS',nav_exhibitions:'EXHIBITIONS',nav_about:'ABOUT',hero_kicker:'DIGITAL GALLERY',hero_sub:'A quiet bridge between art and emotion.',discover:'DISCOVER MORE',artists:'Artists',news:'News',exhibitions:'Exhibitions',about:'About',artist_desc:'Browse artists alphabetically. Each artist page includes a portrait, biography, and a complete work archive.',search_ph:'Search artists, artworks, news, exhibitions...',search_hint:'Type to search the gallery archive.'}
+};
+let lang='zh';
+const artists=[
+ {id:'alice-wen',name:'Alice Wen',letter:'A',portrait:img.artist1,nationality:'Beijing / New York',years:'b. 1994',bio:'Alice Wen works across painting, paper, and installation. Her practice examines emotional residue, quiet architecture, and the visual tension between absence and intimacy.',works:['silent-echo','white-meditation','time-fragment']},
+ {id:'aaron-liu',name:'Aaron Liu',letter:'A',portrait:img.artist2,nationality:'Toronto',years:'b. 1991',bio:'Aaron Liu creates abstract surfaces that resemble geological memory. His work focuses on the rhythm of erosion, light, and material transformation.',works:['golden-trace','stone-letter']},
+ {id:'beatrice-lin',name:'Beatrice Lin',letter:'B',portrait:img.artist3,nationality:'Shanghai / Paris',years:'b. 1996',bio:'Beatrice Lin develops soft monochrome compositions where gesture becomes a language of emotional pause.',works:['soft-archive','white-meditation']},
+ {id:'brian-cho',name:'Brian Cho',letter:'B',portrait:img.artist4,nationality:'Seoul / Vancouver',years:'b. 1988',bio:'Brian Cho investigates the relationship between built environments and interior silence through image, sculpture, and expanded painting.',works:['time-fragment','silent-echo']}
+];
+const artworks=[
+ {id:'silent-echo',title:'Silent Echo No.1',artist:'Alice Wen',year:'2023',medium:'Acrylic on Canvas',size:'120 × 90 cm',image:img.w1,desc:'A painting about memory, quietness, and the emotional marks left by architecture. The work uses layered pigment to create a surface that feels both damaged and tender.'},
+ {id:'golden-trace',title:'Golden Trace',artist:'Aaron Liu',year:'2022',medium:'Mixed Media',size:'100 × 100 cm',image:img.w2,desc:'Golden Trace records the fragile line between material presence and disappearance. Metallic fragments emerge through dark fields like a half-remembered map.'},
+ {id:'white-meditation',title:'White Meditation',artist:'Alice Wen',year:'2024',medium:'Oil on Canvas',size:'80 × 120 cm',image:img.w3,desc:'A restrained white composition that studies pause, breath, and nearly invisible movement across a luminous surface.'},
+ {id:'time-fragment',title:'Time Fragment',artist:'Brian Cho',year:'2021',medium:'Acrylic on Board',size:'90 × 70 cm',image:img.w4,desc:'This work treats time as a fractured wall. Muted tones and sharp intervals create a visual rhythm of distance.'},
+ {id:'stone-letter',title:'Stone Letter',artist:'Aaron Liu',year:'2025',medium:'Stone, Paper, Pigment',size:'Variable',image:img.w5,desc:'A sculptural work that imagines stone as a private letter sent across geological time.'},
+ {id:'soft-archive',title:'Soft Archive',artist:'Beatrice Lin',year:'2024',medium:'Ink and Linen',size:'140 × 100 cm',image:img.w6,desc:'Soft Archive collects traces of touch, erased marks, and the emotional remains of domestic space.'}
+];
+const news=[
+ {id:'market-silence',title:'The Return of Quiet Abstraction',date:'2026.06.18',image:img.news,desc:'A new generation of collectors is turning toward subtle emotional abstraction.',body:'Across galleries and independent institutions, quiet abstraction is returning as a visual language for emotional complexity. The shift reflects a broader desire for works that resist speed and encourage slower looking.'},
+ {id:'digital-gallery',title:'Digital Galleries Enter a More Editorial Era',date:'2026.05.29',image:img.w3,desc:'Online art platforms are becoming closer to museum archives and editorial magazines.',body:'The next phase of digital galleries is not purely transactional. Instead, platforms are developing layered archives, artist narratives, exhibition essays, and immersive viewing systems.'},
+ {id:'artist-index',title:'Why Artist Indexes Still Matter',date:'2026.05.02',image:img.w2,desc:'A-Z structures remain one of the clearest ways to organize artistic memory.',body:'The artist index offers a democratic way to browse an archive. It allows audiences to discover artists outside algorithmic recommendation and encourages research-led exploration.'}
+];
+const exhibitions=[
+ {id:'white-bridge',title:'White Bridge: Emotional Architecture',date:'2026.07.01 — 2026.09.10',location:'Online Exhibition',image:img.ex,desc:'A digital exhibition about stillness, transition, and interior architecture.',body:'White Bridge presents works that treat emotional space as a kind of architecture. Through painting, sculpture, and digital image, the exhibition builds a quiet passage between private memory and shared visual experience.'},
+ {id:'surface-memory',title:'Surface Memory',date:'2026.09.18 — 2026.11.30',location:'PONT BLANC Digital Gallery',image:img.w1,desc:'An exhibition examining texture as an archive of time.',body:'Surface Memory gathers artists who use material traces, damaged fields, and layered pigment to explore how surfaces remember.'}
+];
+function $(s){return document.querySelector(s)} function $all(s){return [...document.querySelectorAll(s)]}
+function go(page,id){$all('.page').forEach(p=>p.classList.remove('active')); let el=$('#'+page); if(el) el.classList.add('active'); window.scrollTo(0,0); if(page==='artistDetail') renderArtist(id); if(page==='artworkDetail') renderArtwork(id); if(page==='newsDetail') renderNewsDetail(id); if(page==='exhibitionDetail') renderExDetail(id); location.hash=id?`${page}/${id}`:page;}
+function renderHome(){
+ $('#home').innerHTML=`<div class="hero"><div class="heroContent"><div class="kicker">${t[lang].hero_kicker}</div><h1>PONT BLANC</h1><p>${t[lang].hero_sub}</p><a class="under" onclick="go('artists')">${t[lang].discover}</a></div></div>
+ <section class="section"><div class="portalGrid">
+ ${[{k:'artists',title:t[lang].artists,img:img.artist1,sub:'艺术家及作品介绍'},{k:'news',title:t[lang].news,img:img.news,sub:'艺术行业新闻'},{k:'exhibitions',title:t[lang].exhibitions,img:img.ex,sub:'展览介绍'},{k:'about',title:t[lang].about,img:img.about,sub:'关于我们'}].map(x=>`<div class="portal" onclick="go('${x.k}')"><img src="${x.img}"><div class="portalText"><h3>${x.title}</h3><p>${x.sub}</p><span class="arrow">→</span></div></div>`).join('')}</div></section>
+ <section class="section"><div class="sectionHeader"><h2>Featured Works</h2><p>Selected works from the current PONT BLANC digital gallery archive.</p></div><div class="featured"><div class="sideAction"><a onclick="go('artists')">VIEW ALL WORKS</a></div>${artworks.slice(0,4).map(workCard).join('')}</div></section>${footer()}`;
+}
+function footer(){return `<footer class="footer"><div><h3>PONT BLANC</h3><p>A quiet bridge between art and emotion.</p><p>© 2026 PONT BLANC.</p></div><div><p>NAVIGATION</p><a onclick="go('artists')">Artists</a><br><a onclick="go('news')">News</a><br><a onclick="go('exhibitions')">Exhibitions</a><br><a onclick="go('about')">About</a></div><div><p>INFO</p><a>Contact</a><br><a>Terms & Conditions</a><br><a>Privacy Policy</a></div><div><p>NEWSLETTER</p><div class="newsletter"><input placeholder="Enter your email"><button>SUBSCRIBE</button></div></div></footer>`}
+function workCard(w){return `<div class="workCard" onclick="go('artworkDetail','${w.id}')"><div class="workImg"><img src="${w.image}"></div><h4>${w.title}</h4><p>${w.medium}, ${w.year}</p></div>`}
+function renderArtists(active='ALL'){
+ let list= active==='ALL'?artists:artists.filter(a=>a.letter===active);
+ $('#artists').innerHTML=`<div class="topPage"><h1 class="pageTitle">Artists A-Z</h1><p class="sub">${t[lang].artist_desc}</p><div class="az"><button class="${active==='ALL'?'active':''}" onclick="renderArtists('ALL')">ALL</button>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>`<button class="${active===l?'active':''}" onclick="renderArtists('${l}')">${l}</button>`).join('')}</div></div><div class="artistList">${list.map(a=>`<div class="artistRow" onclick="go('artistDetail','${a.id}')"><img class="avatar" src="${a.portrait}"><h3>${a.name}</h3></div>`).join('') || `<div class="empty">No artists under ${active} yet.</div>`}</div>`;
+}
+function renderArtist(id){let a=artists.find(x=>x.id===id)||artists[0];let ws=a.works.map(id=>artworks.find(w=>w.id===id)).filter(Boolean);$('#artistDetail').innerHTML=`<div class="artistHero"><div class="artistPortrait"><img src="${a.portrait}"></div><div class="artistBio"><h1>${a.name}</h1><div class="meta">${a.nationality} · ${a.years}</div><p>${a.bio}</p></div></div><div class="artistWorks"><div class="sectionHeader"><h2>Works</h2><p>All available works by ${a.name}. Each artwork title and image can be opened into the next-level detail view.</p></div><div class="worksGrid">${ws.map(workCard).join('')}</div></div>`}
+function renderArtwork(id){let w=artworks.find(x=>x.id===id)||artworks[0];$('#artworkDetail').innerHTML=`<div class="artDetail"><div class="artHero" style="background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.1)),url('${w.image}')"><h1>${w.title}</h1></div><div class="artInfo"><div><p>${w.desc}</p></div><div class="facts"><div class="fact"><span>Artist</span>${w.artist}</div><div class="fact"><span>Year</span>${w.year}</div><div class="fact"><span>Medium</span>${w.medium}</div><div class="fact"><span>Dimensions</span>${w.size}</div></div></div></div>`}
+function renderNews(){ $('#news').innerHTML=`<div class="topPage"><h1 class="pageTitle">Art News</h1><p class="sub">A magazine-style archive for art industry news, cultural events, and editorial notes.</p></div><div class="cards">${news.map(n=>`<div class="storyCard" onclick="go('newsDetail','${n.id}')"><img src="${n.image}"><div class="storyText"><div class="tag">${n.date}</div><h3>${n.title}</h3><p>${n.desc}</p></div></div>`).join('')}</div>`}
+function renderNewsDetail(id){let n=news.find(x=>x.id===id)||news[0];$('#newsDetail').innerHTML=`<article class="detailArticle"><div class="tag">${n.date}</div><h1>${n.title}</h1><img src="${n.image}"><p>${n.body}</p><p>The article page is designed as a clean editorial layer: large imagery, generous spacing, and long-form reading rhythm.</p></article>`}
+function renderExhibitions(){ $('#exhibitions').innerHTML=`<div class="topPage"><h1 class="pageTitle">Exhibitions</h1><p class="sub">Current and past digital exhibitions curated by PONT BLANC.</p></div><div class="cards">${exhibitions.map(e=>`<div class="storyCard" onclick="go('exhibitionDetail','${e.id}')"><img src="${e.image}"><div class="storyText"><div class="tag">${e.date}</div><h3>${e.title}</h3><p>${e.location}</p><p>${e.desc}</p></div></div>`).join('')}</div>`}
+function renderExDetail(id){let e=exhibitions.find(x=>x.id===id)||exhibitions[0];$('#exhibitionDetail').innerHTML=`<article class="detailArticle"><div class="tag">${e.date}</div><h1>${e.title}</h1><p>${e.location}</p><img src="${e.image}"><p>${e.body}</p><p>Exhibition details can later include curator statement, artist list, installation views, and related works.</p></article>`}
+function renderAbout(){ $('#about').innerHTML=`<div class="aboutWrap"><h1>About PONT BLANC</h1><p>PONT BLANC is a digital gallery for contemporary emotion. It creates a quiet bridge between artists, artworks, exhibitions, and the viewers who meet them online.</p><p>Rather than building a sales-first platform, PONT BLANC is designed as an archive, a gallery, and a slow digital room for looking.</p><div class="aboutGrid"><div class="aboutBox"><b>Vision</b><br>To build a digital art space shaped by silence, intimacy, and memory.</div><div class="aboutBox"><b>Archive</b><br>To organize artist profiles, works, news, and exhibitions with museum-like clarity.</div><div class="aboutBox"><b>Experience</b><br>To make online viewing feel cinematic, editorial, and emotionally precise.</div></div></div>`}
+function renderAll(){renderHome();renderArtists();renderNews();renderExhibitions();renderAbout();$('#langLabel').textContent=lang==='zh'?'中文':'EN';$('#searchInput').placeholder=t[lang].search_ph;$('#resultCount').textContent=t[lang].search_hint;$all('[data-i18n]').forEach(el=>el.textContent=t[lang][el.dataset.i18n]);}
+function searchItems(q){ q=q.trim().toLowerCase(); const items=[...artists.map(a=>({type:'artist',title:a.name,sub:a.bio,img:a.portrait,id:a.id,page:'artistDetail'})),...artworks.map(w=>({type:'artwork',title:w.title,sub:`${w.artist} · ${w.medium} · ${w.year}`,img:w.image,id:w.id,page:'artworkDetail'})),...news.map(n=>({type:'news',title:n.title,sub:n.desc,img:n.image,id:n.id,page:'newsDetail'})),...exhibitions.map(e=>({type:'exhibition',title:e.title,sub:e.desc,img:e.image,id:e.id,page:'exhibitionDetail'}))]; if(!q) return []; return items.filter(x=>(x.title+' '+x.sub+' '+x.type).toLowerCase().includes(q));}
+function renderResults(){let q=$('#searchInput').value;let rs=searchItems(q);$('#resultCount').textContent=q?`${rs.length} result(s) for “${q}”`:t[lang].search_hint;$('#searchResults').innerHTML=q&&rs.length?rs.map(r=>`<div class="resultItem" onclick="closeSearch();go('${r.page}','${r.id}')"><img src="${r.img}"><div><h4>${r.title}</h4><p>${r.sub}</p></div><div class="tag">${r.type}</div></div>`).join(''):q?`<div class="empty">No related entries found.</div>`:'';}
+function closeSearch(){ $('#searchOverlay').classList.remove('open'); }
+$('#langBtn').onclick=()=>$('#langBox').classList.toggle('open');
+$all('.langMenu button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;$all('.langMenu button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#langBox').classList.remove('open');renderAll();});
+$('#searchBtn').onclick=()=>{$('#searchOverlay').classList.add('open');setTimeout(()=>$('#searchInput').focus(),50);};
+$('#closeSearch').onclick=closeSearch;$('#searchInput').oninput=renderResults;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();});
+$all('[data-route]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.route)));
+let ctx,osc,gain,playing=false;$('#musicBtn').onclick=()=>{try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();gain=ctx.createGain();osc.type='sine';osc.frequency.value=174;gain.gain.value=0.025;osc.connect(gain).connect(ctx.destination);osc.start();} if(playing){gain.gain.setTargetAtTime(0,ctx.currentTime,.2);$('#musicBtn').textContent='PLAY MUSIC'}else{gain.gain.setTargetAtTime(.025,ctx.currentTime,.2);$('#musicBtn').textContent='PAUSE MUSIC'} playing=!playing;}catch(e){alert('Audio not available in this browser.')}};
+renderAll();
+</script>
+</body>
+</html>
